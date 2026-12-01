@@ -1,0 +1,685 @@
+/* =========================================================================
+   VARIABLES Y ESTILOS GLOBALES
+   ========================================================================= */
+:root {
+    --color-fondo: rgb(60, 92, 0);
+    --color-header: rgb(41, 63, 0);
+    --color-casilla: rgb(59, 129, 19);
+    --color-bomba: rgb(51, 51, 51);
+    --fuente-principal: "Black Ops One", system-ui;
+    --fuente-retro: "Press Start 2P", system-ui;
+    --tamano-casilla: 40px;
+}
+
+body {
+    background-color: var(--color-fondo);
+    margin: 0;
+    padding: 0;
+    font-family: var(--fuente-principal);
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+header {
+    background-color: var(--color-header);
+    padding: 15px 0;
+    text-align: center;
+    color: aliceblue;
+}
+
+input {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+/* =========================================================================
+   MARCADORES SUPERIORES Y BOTONES GENERALES
+   ========================================================================= */
+
+/* Botones de menú --------------------------------------------------------- */
+
+.btnmenu {
+    padding: 10px 20px;
+    margin: 15px;
+    background-color: #c0be47;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: var(--fuente-principal);
+    font-size: 1rem;
+    transition: background-color 0.2s ease;
+}
+
+.btnmenu:hover {
+    background-color: #63c047;
+}
+
+/* Barra de marcadores ----------------------------------------------------- */
+
+.marcadorBar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    /* Mantiene 100px en pantallas anchas, se encoge al tocar los bordes y frena en 8px */
+    gap: clamp(8px, calc(50vw - 235px), 100px);
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 10px;
+    margin: 10px auto;
+    font-family: var(--fuente-retro);
+}
+
+.marcadorBar > :first-child { justify-self: end; }
+.marcadorBar > :nth-child(2) { justify-self: center; }
+.marcadorBar > :last-child  { justify-self: start; }
+
+.marcadorCont {
+    background-color: black;
+    border: clamp(4px, 1.5vw, 4mm) ridge rgba(239, 239, 239, 0.6);
+    min-width: 110px;
+    min-height: 42px;
+    color: chartreuse;
+    font-size: clamp(0.85em, 3.5vw, 1.3em);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Estados visuales del temporizador y contador ---------------------------- */
+
+.marcadorCont.tiempo-verde {
+    color: chartreuse;
+}
+
+.marcadorCont.tiempo-naranja {
+    color: #ff9900;
+}
+
+.marcadorCont.tiempo-rojo {
+    color: rgb(248, 94, 74);
+}
+
+@keyframes parpadeoLimiteBanderas {
+    0%   { color: #ff1e00; }
+    25%  { color: #8b0000; }
+    50%  { color: rgb(248, 94, 74); }
+    75%  { color: #8b0000; }
+    100% { color: chartreuse; }
+}
+
+.marcadorCont.parpadeo-rojo {
+    animation: parpadeoLimiteBanderas 0.5s ease-in-out;
+}
+
+/* Botón central de pausa en marcador -------------------------------------- */
+
+.btn-marcador-menu {
+    box-sizing: content-box;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: filter 0.15s ease, color 0.15s ease;
+}
+
+.btn-marcador-menu:not(:disabled):hover {
+    filter: brightness(1.25);
+    color: #ffe600;
+}
+
+.btn-marcador-menu:not(:disabled):active {
+    border-style: groove;
+}
+
+.btn-marcador-menu:disabled {
+    cursor: default;
+}
+
+/* =========================================================================
+   PANTALLAS DE MENÚ Y MODO PERSONALIZADO
+   ========================================================================= */
+
+/* Contenedor principal en modo menú --------------------------------------- */
+
+.tablero.en-menu {
+    width: 420px;
+    max-width: 92vw;
+    min-height: 410px;
+    height: auto;
+    box-sizing: border-box;
+
+    background-color: var(--color-header);
+    border: 4mm ridge rgba(239, 239, 239, 0.6);
+    padding: 25px 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+
+    color: aliceblue;
+    text-align: center;
+    align-content: center;
+    justify-items: center;
+}
+
+.tablero.en-menu .menu-titulo {
+    font-family: var(--fuente-retro);
+    font-size: 1.05rem;
+    line-height: 1.4;
+    color: chartreuse;
+    text-shadow: 2px 2px #000000;
+    margin: 0 0 14px 0;
+}
+
+.tablero.en-menu p {
+    font-family: var(--fuente-retro);
+    font-size: 0.72rem;
+    line-height: 1.65;
+    color: #e8e8e8;
+    margin: 0 0 16px 0;
+}
+
+.tablero.en-menu .btnmenu {
+    width: 85%;
+    margin: 8px 0;
+}
+
+.tablero.en-menu input {
+    width: 80%;
+    padding: 8px;
+    margin: 6px 0;
+    background-color: black;
+    color: chartreuse;
+    border: 2px solid rgba(239, 239, 239, 0.6);
+    font-family: var(--fuente-retro);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* Controles del modo personalizado ---------------------------------------- */
+
+.custom-campo {
+    width: 85%;
+    margin: 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.custom-label {
+    font-family: var(--fuente-retro);
+    font-size: 0.72rem;
+    color: #e8e8e8;
+}
+
+.custom-label span {
+    color: chartreuse;
+}
+
+.custom-control-fila {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.custom-control-fila input[type="range"] {
+    flex: 1;
+    min-width: 0;
+}
+
+.tablero.en-menu input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    background: black;
+    border: 2px solid rgba(239, 239, 239, 0.6);
+    outline: none;
+    cursor: pointer;
+}
+
+.tablero.en-menu input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 22px;
+    background: #c0be47;
+    border: 2px solid #000000;
+    cursor: pointer;
+}
+
+.tablero.en-menu input[type="range"]::-webkit-slider-thumb:hover {
+    background: #63c047;
+}
+
+.tablero.en-menu input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 22px;
+    background: #c0be47;
+    border: 2px solid #000000;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.tablero.en-menu input[type="range"]::-moz-range-thumb:hover {
+    background: #63c047;
+}
+
+.btn-ajuste {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background-color: #c0be47;
+    color: #000000;
+    border: 2px solid #000000;
+    border-radius: 6px;
+    font-family: var(--fuente-retro);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+}
+
+.btn-ajuste:hover {
+    background-color: #63c047;
+}
+
+.btn-ajuste:active {
+    transform: scale(0.95);
+}
+
+.custom-densidad-info {
+    margin-top: 10px;
+    font-family: var(--fuente-retro);
+    font-size: 0.72rem;
+    color: #e8e8e8;
+}
+
+.custom-densidad-info span {
+    color: chartreuse;
+    transition: color 0.2s ease;
+}
+
+.custom-densidad-info span.densidad-alta {
+    color: #ff4d4d;
+}
+
+.custom-alerta-densidad {
+    width: 85%;
+    margin: 10px 0 4px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    background-color: rgba(139, 0, 0, 0.45);
+    border: 2px solid #ff4d4d;
+    border-radius: 6px;
+    color: #ffd6d6;
+    font-family: var(--fuente-retro);
+    font-size: 0.58rem;
+    line-height: 1.5;
+}
+
+.custom-alerta-densidad.oculto {
+    display: none;
+}
+
+/* =========================================================================
+   TABLERO Y CASILLAS
+   ========================================================================= */
+.tablero {
+    display: grid;
+    width: fit-content;
+    height: fit-content;
+    margin: 5px auto;
+    background-color: rgb(216, 216, 216);
+}
+
+/* Dimensiones base compartidas por todas las celdas ---------------------- */
+
+.casillas,
+.limpio,
+.bomba,
+.explosion {
+    width: var(--tamano-casilla);
+    height: var(--tamano-casilla);
+    aspect-ratio: 1 / 1;
+    padding: 0;
+}
+
+.casillas {
+    background-color: var(--color-casilla);
+    cursor: pointer;
+    transition: filter 0.1s ease;
+}
+
+.casillas:hover {
+    filter: brightness(1.18);
+}
+
+/* Propiedades compartidas de sprites -------------------------------------- */
+
+.bomba,
+.explosion,
+.bandera,
+.banderaX,
+.limpio {
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.bomba,
+.explosion {
+    background-color: var(--color-bomba);
+}
+
+.bandera,
+.banderaX {
+    background-color: var(--color-casilla);
+}
+
+/* Sprites individuales ---------------------------------------------------- */
+
+.bomba     { background-image: url("./images/bomba.png"); }
+.explosion { background-image: url("./images/explosion.png"); }
+.bandera   { background-image: url("./images/bandera.png"); }
+.banderaX  { background-image: url("./images/banderaX.png"); }
+
+.limpio {
+    background-image: url("./images/tierra.png");
+    font-family: var(--fuente-retro);
+    /* El número siempre mide el 45% de la casilla */
+    font-size: calc(var(--tamano-casilla) * 0.45);
+    text-shadow: 2px 2px #000000;
+}
+
+/* Colores de números ------------------------------------------------------ */
+
+.bomba1 { color: rgb(27, 140, 247); }
+.bomba2 { color: rgb(94, 255, 0); }
+.bomba3 { color: rgb(212, 62, 35); }
+.bomba4 { color: rgb(6, 6, 247); }
+.bomba5 { color: rgb(192, 15, 98); }
+.bomba6 { color: rgb(38, 214, 132); }
+.bomba7 { color: rgb(70, 70, 70); }
+.bomba8 { color: rgb(161, 161, 161); }
+
+/* =========================================================================
+   MODALES Y OVERLAYS
+   ========================================================================= */
+
+/* Overlay de cuenta regresiva (Contrarreloj) ------------------------------ */
+
+.overlay-ronda {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    user-select: none;
+}
+
+.overlay-ronda.oculto {
+    display: none;
+}
+
+.ronda-titulo {
+    font-family: var(--fuente-retro);
+    font-size: 2rem;
+    color: chartreuse;
+    text-shadow: 3px 3px #000000;
+    margin: 0 0 20px 0;
+}
+
+.ronda-numero {
+    font-family: var(--fuente-retro);
+    font-size: 3.5rem;
+    color: #ffe600;
+    text-shadow: 4px 4px #000000;
+    margin: 0;
+}
+
+/* Modales base (Fin de partida, Pausa y Avisos) --------------------------- */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal-overlay.oculto {
+    display: none;
+}
+
+.modal-caja {
+    background-color: var(--color-header);
+    border: 4mm ridge rgba(239, 239, 239, 0.6);
+    padding: 25px 30px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    color: aliceblue;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.modal-titulo {
+    font-family: var(--fuente-retro);
+    font-size: clamp(1.2rem, 4vw, 1.7rem);
+    margin: 0 0 15px 0;
+    text-shadow: 3px 3px #000000;
+}
+
+.modal-titulo.victoria {
+    color: chartreuse;
+}
+
+.modal-titulo.derrota {
+    color: rgb(248, 94, 74);
+}
+
+.modal-info {
+    font-family: var(--fuente-retro);
+    font-size: 0.8rem;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    color: #e8e8e8;
+}
+
+.modal-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.modal-botones .btnmenu {
+    margin: 5px;
+}
+
+/* Modal de tutorial interactivo ------------------------------------------- */
+
+.modal-tutorial-caja {
+    max-width: 500px;
+}
+
+.tutorial-progreso {
+    font-family: var(--fuente-retro);
+    font-size: 0.7rem;
+    color: #c0be47;
+    margin-bottom: 10px;
+}
+
+.tutorial-texto {
+    font-family: var(--fuente-retro);
+    font-size: 0.72rem;
+    line-height: 1.75;
+    color: #e8e8e8;
+    min-height: 85px;
+    margin: 0 0 15px 0;
+}
+
+.tutorial-demo-contenedor {
+    --tamano-casilla: 40px;
+    background-color: rgba(0, 0, 0, 0.35);
+    border: 2px solid rgba(239, 239, 239, 0.35);
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 155px;
+    gap: 10px;
+}
+
+.tutorial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, var(--tamano-casilla));
+    grid-template-rows: repeat(3, var(--tamano-casilla));
+    background-color: rgb(216, 216, 216);
+    border: 2px solid #222;
+}
+
+.tutorial-grid .casillas,
+.tutorial-grid .limpio,
+.tutorial-grid .bomba {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.casilla-resaltada {
+    outline: 3px solid #ffe600;
+    outline-offset: -3px;
+    filter: brightness(1.2);
+}
+
+.tutorial-pista {
+    font-family: var(--fuente-retro);
+    font-size: 0.62rem;
+    color: chartreuse;
+    margin: 0;
+}
+
+.tutorial-btn-mini {
+    font-family: var(--fuente-principal);
+    font-size: 0.85rem;
+    padding: 5px 12px;
+    background-color: #c0be47;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.tutorial-btn-mini:hover {
+    background-color: #63c047;
+}
+
+.tutorial-marcadores-demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    font-family: var(--fuente-retro);
+}
+
+.tutorial-marcadores-demo .marcadorCont {
+    min-width: 90px;
+    min-height: 36px;
+    font-size: 1rem;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tutorial-marcador-etiqueta {
+    font-family: var(--fuente-retro);
+    font-size: 0.55rem;
+    color: #c0be47;
+    margin-top: 6px;
+}
+
+.tutorial-navegacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-flecha {
+    padding: 10px 18px;
+    margin: 0;
+    font-family: var(--fuente-retro);
+    font-size: 0.9rem;
+}
+
+.btn-flecha:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background-color: #8f8e48;
+}
+
+/* =========================================================================
+   CONTROLES FLOTANTES
+   ========================================================================= */
+.btn-sonido {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 1100;
+
+    width: 46px;
+    height: 46px;
+    padding: 0;
+
+    background-color: var(--color-header);
+    color: chartreuse;
+    border: 3px ridge rgba(239, 239, 239, 0.6);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+
+    font-family: var(--fuente-retro);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.15s ease, color 0.15s ease;
+}
+
+.btn-sonido:hover {
+    filter: brightness(1.25);
+}
+
+.btn-sonido:active {
+    transform: scale(0.94);
+}
+
+.btn-sonido.silenciado {
+    color: rgb(248, 94, 74);
+    opacity: 0.85;
+}
